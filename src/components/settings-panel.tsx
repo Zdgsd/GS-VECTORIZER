@@ -74,7 +74,7 @@ export function SettingsPanel({
                 <AccordionTrigger>Tracing &amp; Output</AccordionTrigger>
                 <AccordionContent className="space-y-6 pt-4">
                     <div>
-                        <Label>Turd Size: {settings.turdSize}px</Label>
+                        <Label>Despeckle: {settings.turdSize}px</Label>
                          <Slider
                             min={0} max={20} step={1}
                             value={[settings.turdSize]}
