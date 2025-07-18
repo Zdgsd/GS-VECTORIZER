@@ -4,20 +4,21 @@ import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImageUploader } from '@/components/image-uploader';
 import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
+import { Skeleton } from './ui/skeleton';
 
 interface PreviewPanelProps {
   originalImage: string | null;
-  vectorizedImage: string | null;
-  vectorizedStyle: React.CSSProperties;
+  vectorizedSvg: string | null;
+  isVectorizing: boolean;
   onFileChange: (file: File) => void;
   onReset: () => void;
 }
 
 export function PreviewPanel({
   originalImage,
-  vectorizedImage,
-  vectorizedStyle,
+  vectorizedSvg,
+  isVectorizing,
   onFileChange,
   onReset
 }: PreviewPanelProps) {
@@ -30,6 +31,8 @@ export function PreviewPanel({
       </Card>
     );
   }
+
+  const vectorizedDataUri = vectorizedSvg ? `data:image/svg+xml;base64,${btoa(vectorizedSvg)}` : null;
 
   return (
     <div className="flex flex-col gap-6 h-full">
@@ -54,18 +57,19 @@ export function PreviewPanel({
           </CardContent>
         </Card>
         <Card className="overflow-hidden">
-          <CardHeader>
+          <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-base">Vector Preview</CardTitle>
+            {isVectorizing && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
           </CardHeader>
           <CardContent className="p-2 aspect-square">
-            {vectorizedImage && (
+            {isVectorizing && !vectorizedDataUri && <Skeleton className="w-full h-full" />}
+            {vectorizedDataUri && (
               <Image
-                src={vectorizedImage}
+                src={vectorizedDataUri}
                 alt="Vectorized preview"
                 width={500}
                 height={500}
                 className="object-contain w-full h-full"
-                style={vectorizedStyle}
                 data-ai-hint="vector art"
               />
             )}

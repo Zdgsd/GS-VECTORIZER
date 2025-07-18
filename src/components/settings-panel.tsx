@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { getAIOptimizedSettings, FormState } from '@/app/actions';
+import { getAIOptimizedSettings, OptimizeFormState } from '@/app/actions';
 import type { OptimizeVectorizationSettingsOutput } from '@/ai/flows/optimize-vectorization-settings';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast"
@@ -26,16 +26,16 @@ interface SettingsPanelProps {
   isDisabled: boolean;
 }
 
-const initialState: FormState = {
+const initialState: OptimizeFormState = {
   data: null,
   error: null,
   message: ""
 };
 
-function SubmitButton() {
+function SubmitButton({ isDisabled }: { isDisabled: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="w-full">
+    <Button type="submit" disabled={pending || isDisabled} className="w-full">
       {pending ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       ) : (
@@ -85,7 +85,7 @@ export function SettingsPanel({
       <CardContent className="space-y-6">
         <Accordion type="single" collapsible defaultValue="ai-optimization" className="w-full">
             <AccordionItem value="ai-optimization">
-                <AccordionTrigger>AI Optimization</AccordionTrigger>
+                <AccordionTrigger disabled={!uploadedImage}>AI Optimization</AccordionTrigger>
                 <AccordionContent>
                     <form action={formAction} className="space-y-4">
                         <input type="hidden" name="imageDataUri" value={uploadedImage || ''} />
@@ -97,16 +97,16 @@ export function SettingsPanel({
                                 placeholder="e.g., 'A logo for a coffee shop'"
                                 value={imageDescription}
                                 onChange={(e) => dispatch({ type: 'SET_DESCRIPTION', payload: e.target.value })}
-                                disabled={isDisabled}
+                                disabled={isDisabled || !uploadedImage}
                             />
                             <p className="text-xs text-muted-foreground mt-1">Describe the image for better AI suggestions.</p>
                         </div>
-                        <SubmitButton />
+                        <SubmitButton isDisabled={isDisabled || !imageDescription || !uploadedImage} />
                     </form>
                 </AccordionContent>
             </AccordionItem>
             <AccordionItem value="advanced-controls">
-                <AccordionTrigger>Advanced Controls</AccordionTrigger>
+                <AccordionTrigger disabled={!uploadedImage}>Advanced Controls</AccordionTrigger>
                 <AccordionContent className="space-y-6 pt-4">
                     <div>
                         <Label htmlFor="color-palette">Color Palette Size: {settings.colorPaletteSize}</Label>

@@ -9,19 +9,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 interface ExportPanelProps {
   isDisabled: boolean;
   imageFileName: string;
+  svgContent: string | null;
 }
 
-export function ExportPanel({ isDisabled, imageFileName }: ExportPanelProps) {
+export function ExportPanel({ isDisabled, imageFileName, svgContent }: ExportPanelProps) {
   
   const handleDownload = () => {
-    if (isDisabled) return;
-
-    const svgContent = `
-<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg">
-  <rect width="100" height="100" fill="#29ABE2" />
-  <text x="50" y="55" font-family="Inter, sans-serif" font-size="12" fill="white" text-anchor="middle">Vectorized!</text>
-</svg>
-    `.trim();
+    if (isDisabled || !svgContent) return;
 
     const blob = new Blob([svgContent], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
@@ -45,7 +39,7 @@ export function ExportPanel({ isDisabled, imageFileName }: ExportPanelProps) {
         <div className="space-y-4">
           <Label>Formats</Label>
           <div className="flex items-center space-x-2">
-            <Checkbox id="svg" defaultChecked disabled={isDisabled}/>
+            <Checkbox id="svg" checked={!isDisabled} disabled={isDisabled}/>
             <label htmlFor="svg" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
               SVG
             </label>
