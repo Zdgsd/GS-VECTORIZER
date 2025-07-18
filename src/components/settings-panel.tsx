@@ -43,7 +43,7 @@ export function SettingsPanel({
                     <div>
                         <Label>Number of Colors: {settings.colors}</Label>
                         <Slider
-                            min={2} max={64} step={1}
+                            min={2} max={128} step={1}
                             value={[settings.colors]}
                             onValueChange={([value]) => dispatch({ type: 'UPDATE_SETTINGS', payload: { colors: value } })}
                             disabled={isDisabled}
@@ -92,6 +92,26 @@ export function SettingsPanel({
                             disabled={isDisabled}
                         />
                          <p className="text-xs text-muted-foreground mt-1">Higher values simplify the path.</p>
+                    </div>
+                    <div>
+                        <Label>Line Threshold: {settings.ltres.toFixed(2)}</Label>
+                        <Slider
+                            min={0} max={5} step={0.1}
+                            value={[settings.ltres]}
+                            onValueChange={([value]) => dispatch({ type: 'UPDATE_SETTINGS', payload: { ltres: value } })}
+                            disabled={isDisabled}
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">Error threshold for straight lines.</p>
+                    </div>
+                    <div>
+                        <Label>Quadratic Threshold: {settings.qtres.toFixed(2)}</Label>
+                        <Slider
+                            min={0} max={5} step={0.1}
+                            value={[settings.qtres]}
+                            onValueChange={([value]) => dispatch({ type: 'UPDATE_SETTINGS', payload: { qtres: value } })}
+                            disabled={isDisabled}
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">Error threshold for quadratic splines.</p>
                     </div>
                      <div>
                         <Label>Rounding: {settings.roundcoords}</Label>

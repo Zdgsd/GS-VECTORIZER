@@ -18,7 +18,9 @@ export interface Settings {
   // Tracing options
   turdSize: number; // Suppress speckles of this size
   pathomit: number; // Path simplification
-  
+  ltres: number; // Line threshold
+  qtres: number; // Quadratic threshold
+
   // SVG rendering
   viewbox: boolean; // Add a viewbox attribute to the SVG
   linefilter: boolean; // Filter to simplify straight lines
@@ -40,10 +42,12 @@ const initialState: State = {
   vectorizedSvg: null,
   isVectorizing: false,
   settings: {
-    colors: 16,
+    colors: 32,
     colorSampling: 1,
-    turdSize: 8,
+    turdSize: 4,
     pathomit: 8,
+    ltres: 1,
+    qtres: 1,
     viewbox: true,
     linefilter: false,
     scale: 1,
