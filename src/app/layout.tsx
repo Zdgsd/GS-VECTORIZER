@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster"
 import { Inter } from 'next/font/google'
 
 export const metadata: Metadata = {
-  title: 'Raster Avenger',
-  description: 'Transform any raster image into crisp vector graphics',
+  title: 'GS Vectorizer',
+  description: 'GS Vectorizer - Transform any raster image into crisp vector graphics',
 };
 
 const inter = Inter({
