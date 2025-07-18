@@ -47,7 +47,7 @@ export function ExportPanel({ isDisabled, imageFileName, svgContent }: ExportPan
            <div className="flex items-center space-x-2 text-muted-foreground/50">
             <Checkbox id="pdf" disabled />
             <label htmlFor="pdf" className="text-sm font-medium leading-none">
-              PDF (coming soon)
+              PDF (server-side coming soon)
             </label>
           </div>
            <div className="flex items-center space-x-2 text-muted-foreground/50">
