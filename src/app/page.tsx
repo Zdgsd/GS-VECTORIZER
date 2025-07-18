@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useReducer, useCallback, useState } from "react";
-import { trace } from "potrace";
+import { useEffect, useReducer, useCallback } from "react";
+import ImageTracer from 'imagetracerjs';
 import { AppHeader } from "@/components/app-header";
 import { SettingsPanel } from "@/components/settings-panel";
 import { PreviewPanel } from "@/components/preview-panel";
@@ -10,14 +10,20 @@ import { useToast } from "@/hooks/use-toast";
 import { AnimatePresence, motion } from 'framer-motion';
 
 // State and Reducer
-interface Settings {
-  turnPolicy: 'black' | 'white' | 'left' | 'right' | 'minority' | 'majority';
-  turdSize: number;
-  alphaMax: number;
-  optCurve: boolean;
-  optTolerance: number;
-  threshold: number | 'auto';
-  blackOnWhite: boolean;
+export interface Settings {
+  // Color quantization
+  colors: number; // Number of colors
+  colorSampling: 0 | 1 | 2; // 0: random, 1: deterministic, 2: off
+  
+  // Tracing options
+  turdSize: number; // Suppress speckles of this size
+  pathomit: number; // Path simplification
+  
+  // SVG rendering
+  viewbox: boolean; // Add a viewbox attribute to the SVG
+  linefilter: boolean; // Filter to simplify straight lines
+  scale: number; // Scale of the output SVG
+  roundcoords: number; // Rounding coordinates to a certain decimal place
 }
 
 interface State {
@@ -34,13 +40,14 @@ const initialState: State = {
   vectorizedSvg: null,
   isVectorizing: false,
   settings: {
-    turnPolicy: 'minority',
-    turdSize: 2,
-    alphaMax: 1,
-    optCurve: true,
-    optTolerance: 0.2,
-    threshold: 128,
-    blackOnWhite: true,
+    colors: 16,
+    colorSampling: 1,
+    turdSize: 8,
+    pathomit: 8,
+    viewbox: true,
+    linefilter: false,
+    scale: 1,
+    roundcoords: 1,
   },
 };
 
@@ -97,25 +104,30 @@ export default function Home() {
 
     dispatch({ type: "START_VECTORIZATION" });
 
+    // Use a small timeout to allow the UI to update to the loading state
     setTimeout(() => {
-        trace(state.uploadedImage!, state.settings, (err, svg) => {
-            if (err) {
-                 console.error("Vectorization failed:", err);
-                toast({
-                  title: "Vectorization Failed",
-                  description: err instanceof Error ? err.message : "An unknown error occurred.",
-                  variant: "destructive",
-                });
-                dispatch({ type: "SET_VECTORIZED_SVG", payload: null });
-                return;
-            }
-            dispatch({ type: "SET_VECTORIZED_SVG", payload: svg });
-            toast({
+      try {
+        const options = {
+            ...state.settings,
+            numberofcolors: state.settings.colors,
+        };
+        ImageTracer.imageToSVG(state.uploadedImage!, (svgString: string) => {
+             dispatch({ type: "SET_VECTORIZED_SVG", payload: svgString });
+             toast({
                 title: "Vectorization Complete",
                 description: "The preview has been updated.",
                 className: 'bg-accent text-accent-foreground'
             });
+        }, options);
+      } catch (err) {
+        console.error("Vectorization failed:", err);
+        toast({
+            title: "Vectorization Failed",
+            description: err instanceof Error ? err.message : "An unknown error occurred.",
+            variant: "destructive",
         });
+        dispatch({ type: "SET_VECTORIZED_SVG", payload: null });
+      }
     }, 50);
 
   }, [state.uploadedImage, state.settings, toast]);
@@ -124,7 +136,8 @@ export default function Home() {
   // Automatically vectorize when settings change, but not on initial image upload.
   useEffect(() => {
     if (state.uploadedImage && state.vectorizedSvg) {
-      handleVectorize();
+      const handler = setTimeout(() => handleVectorize(), 500); // Debounce
+      return () => clearTimeout(handler);
     }
   }, [state.settings, state.uploadedImage, state.vectorizedSvg, handleVectorize]);
 
