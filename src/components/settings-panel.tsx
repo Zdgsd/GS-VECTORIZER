@@ -96,7 +96,7 @@ export function SettingsPanel({
                     <div>
                         <Label>Line Threshold: {settings.ltres.toFixed(2)}</Label>
                         <Slider
-                            min={0} max={5} step={0.1}
+                            min={0.1} max={5} step={0.1}
                             value={[settings.ltres]}
                             onValueChange={([value]) => dispatch({ type: 'UPDATE_SETTINGS', payload: { ltres: value } })}
                             disabled={isDisabled}
@@ -106,7 +106,7 @@ export function SettingsPanel({
                     <div>
                         <Label>Quadratic Threshold: {settings.qtres.toFixed(2)}</Label>
                         <Slider
-                            min={0} max={5} step={0.1}
+                            min={0.1} max={5} step={0.1}
                             value={[settings.qtres]}
                             onValueChange={([value]) => dispatch({ type: 'UPDATE_SETTINGS', payload: { qtres: value } })}
                             disabled={isDisabled}
